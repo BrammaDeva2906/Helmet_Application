@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>SafeRide — Accident Notifier Helmet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #060b14;
+  --surface: #0d1524;
+  --surface2: #111d30;
+  --surface3: #172440;
+  --border: rgba(255,255,255,0.07);
+  --text: #e8eef8;
+  --text-muted: #6b82a8;
+  --accent: #00d4ff;
+  --accent2: #7c3aed;
+  --accent3: #f97316;
+  --danger: #ef4444;
+  --success: #22c55e;
+  --warning: #eab308;
+  --glow: rgba(0,212,255,0.15);
+  --font-head: 'Syne', sans-serif;
+  --font-body: 'DM Sans', sans-serif;
+  --nav-h: 70px;
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+.light-mode {
+  --bg: #f0f4fc;
+  --surface: #ffffff;
+  --surface2: #e8eef8;
+  --surface3: #d8e2f2;
+  --border: rgba(0,0,0,0.08);
+  --text: #0d1524;
+  --text-muted: #5a6f8f;
+  --glow: rgba(0,150,200,0.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:var(--font-body);background:var(--bg);color:var(--text);-webkit-tap-highlight-color:transparent}
+button{cursor:pointer;border:none;outline:none;font-family:var(--font-body)}
+input{font-family:var(--font-body);outline:none;border:none}
+svg{display:block}
+.hidden{display:none!important}
+.flex{display:flex}
+.flex-col{flex-direction:column}
+.items-center{align-items:center}
+.justify-center{justify-content:center}
+.justify-between{justify-content:space-between}
+.gap-1{gap:6px}
+.gap-2{gap:12px}
+.gap-3{gap:18px}
+.w-full{width:100%}
+.text-accent{color:var(--accent)}
+.text-danger{color:var(--danger)}
+.text-success{color:var(--success)}
+.text-warning{color:var(--warning)}
+.text-muted{color:var(--text-muted)}
+.font-bold{font-weight:700}
+.font-head{font-family:var(--font-head)}
+.rounded{border-radius:var(--radius)}
+.rounded-sm{border-radius:var(--radius-sm)}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.5px}
+.badge-success{background:rgba(34,197,94,.15);color:var(--success)}
+.badge-danger{background:rgba(239,68,68,.15);color:var(--danger)}
+.badge-accent{background:rgba(0,212,255,.15);color:var(--accent)}
+.badge-warning{background:rgba(234,179,8,.15);color:var(--warning)}
+.page-scroll{overflow-y:auto;height:calc(100dvh - var(--nav-h));padding-bottom:20px;scroll-behavior:smooth}
+.page-scroll::-webkit-scrollbar{width:0}
+#toast-container{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;font-size:13px;color:var(--text);box-shadow:0 8px 32px rgba(0,0,0,.4);animation:toastIn .3s ease;pointer-events:auto;max-width:280px;display:flex;align-items:flex-start;gap:10px}
+.toast.success{border-color:rgba(34,197,94,.4)}
+.toast.error{border-color:rgba(239,68,68,.4)}
+.toast.info{border-color:rgba(0,212,255,.3)}
+.toast-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.toast-fade{animation:toastOut .3s ease forwards}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(20px)}}
+#login-screen{position:fixed;inset:0;z-index:1000;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .5s ease, transform .5s ease;}
+#login-screen.exit{opacity:0;transform:scale(.95);pointer-events:none}
+.login-bg{position:absolute;inset:0;overflow:hidden}
+.login-orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.35}
+.login-orb-1{width:400px;height:400px;background:var(--accent2);top:-100px;right:-100px}
+.login-orb-2{width:300px;height:300px;background:var(--accent);bottom:-80px;left:-80px;opacity:.2}
+.login-box{position:relative;width:100%;max-width:380px;z-index:1}
+.login-logo{display:flex;align-items:center;gap:12px;margin-bottom:40px}
+.login-logo-icon{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(0,212,255,.4)}
+.login-logo h1{font-family:var(--font-head);font-size:24px;font-weight:800;letter-spacing:-0.5px}
+.login-logo p{font-size:11px;color:var(--text-muted);margin-top:1px;letter-spacing:.5px;text-transform:uppercase}
+.login-title{font-family:var(--font-head);font-size:28px;font-weight:800;margin-bottom:6px;letter-spacing:-0.5px}
+.login-sub{font-size:14px;color:var(--text-muted);margin-bottom:32px}
+.input-group{margin-bottom:16px}
+.input-label{font-size:12px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px;display:block}
+.input-wrap{position:relative}
+.input-wrap input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:14px 16px 14px 46px;font-size:15px;color:var(--text);transition:border-color .2s,box-shadow .2s}
+.input-wrap input::placeholder{color:var(--text-muted)}
+.input-wrap input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,.12)}
+.input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--text-muted);font-size:18px}
+.login-options{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;font-size:13px}
+.checkbox-wrap{display:flex;align-items:center;gap:8px;cursor:pointer}
+.checkbox-wrap input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+.forgot{color:var(--accent);text-decoration:none;font-size:13px}
+.btn-login{width:100%;padding:15px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:12px;font-family:var(--font-head);font-size:16px;font-weight:700;color:#fff;letter-spacing:.3px;position:relative;overflow:hidden;transition:opacity .2s,transform .2s;box-shadow:0 0 30px rgba(0,212,255,.25)}
+.btn-login:hover{opacity:.9;transform:translateY(-1px)}
+.btn-login:active{transform:translateY(0)}
+.btn-login .btn-shimmer{position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);transform:translateX(-100%)}
+.btn-login:hover .btn-shimmer{animation:shimmer .6s ease}
+@keyframes shimmer{to{transform:translateX(100%)}}
+.login-footer{text-align:center;margin-top:24px;font-size:13px;color:var(--text-muted)}
+.login-footer a{color:var(--accent)}
+.login-error{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:10px;padding:10px 14px;font-size:13px;color:var(--danger);margin-bottom:16px;display:none}
+.login-error.show{display:block}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+#app.hidden{display:none}
+.app-header{padding:16px 20px 0;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.header-left{display:flex;align-items:center;gap:10px}
+.header-logo{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center}
+.header-title{font-family:var(--font-head);font-size:18px;font-weight:800;letter-spacing:-0.3px}
+.header-right{display:flex;align-items:center;gap:8px}
+.icon-btn{width:38px;height:38px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:16px;position:relative;transition:background .2s,color .2s}
+.icon-btn:hover,.icon-btn.active{background:var(--surface3);color:var(--text)}
+.notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:var(--danger);border-radius:50%;border:2px solid var(--bg);animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{transform:scale(1)}50%{transform:scale(1.3)}}
+#bottom-nav{height:var(--nav-h);background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;flex-shrink:0;padding:0 10px;position:relative;z-index:10;}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 16px;border-radius:12px;cursor:pointer;transition:background .2s,color .2s;color:var(--text-muted);position:relative;min-width:60px}
+.nav-item.active{color:var(--accent)}
+.nav-item .nav-icon{font-size:22px;transition:transform .2s}
+.nav-item.active .nav-icon{transform:translateY(-2px)}
+.nav-item .nav-label{font-size:10px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.nav-center-btn{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;box-shadow:0 0 30px rgba(0,212,255,.35);transition:transform .2s,box-shadow .2s;margin-top:-20px;flex-shrink:0;}
+.nav-center-btn:hover{transform:scale(1.05);box-shadow:0 0 40px rgba(0,212,255,.5)}
+.page{display:none;flex:1;overflow:hidden}
+.page.active{display:flex;flex-direction:column}
+#page-home .page-scroll{padding:16px 16px 20px}
+.map-area{position:relative;height:240px;border-radius:var(--radius);overflow:hidden;background:linear-gradient(135deg,#0a1628,#0f2040);border:1px solid var(--border);margin-bottom:16px;flex-shrink:0;}
+.map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,212,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.06) 1px,transparent 1px);background-size:30px 30px;}
+.map-roads{position:absolute;inset:0}
+.map-pulse{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:12px;height:12px;background:var(--accent);border-radius:50%;box-shadow:0 0 20px var(--accent);}
+.map-pulse::before{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid rgba(0,212,255,.4);animation:map-ring 2s infinite;}
+.map-pulse::after{content:'';position:absolute;inset:-18px;border-radius:50%;border:2px solid rgba(0,212,255,.2);animation:map-ring 2s infinite .5s;}
+@keyframes map-ring{0%{transform:scale(1);opacity:1}100%{transform:scale(1.5);opacity:0}}
+.map-label{position:absolute;bottom:12px;left:12px;right:12px;background:rgba(6,11,20,.85);backdrop-filter:blur(10px);border:1px solid var(--border);border-radius:10px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;}
+.map-coords{font-size:12px;font-family:monospace;color:var(--accent)}
+.map-status{font-size:11px;color:var(--success);font-weight:600;display:flex;align-items:center;gap:5px}
+.dot-live{width:6px;height:6px;border-radius:50%;background:var(--success);animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.map-marker{position:absolute;transform:translate(-50%,-50%)}
+.map-marker-dot{width:10px;height:10px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;}
+.marker-hospital .map-marker-dot{background:#ef4444;box-shadow:0 0 8px #ef4444}
+.marker-police .map-marker-dot{background:#3b82f6;box-shadow:0 0 8px #3b82f6}
+.status-panel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.status-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px;display:flex;flex-direction:column;gap:6px;}
+.status-card-label{font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.status-card-value{font-family:var(--font-head);font-size:20px;font-weight:700}
+.status-bar{height:4px;border-radius:2px;background:var(--surface3);overflow:hidden}
+.status-bar-fill{height:100%;border-radius:2px;transition:width 1s ease}
+.signal-good{color:var(--success)}
+.signal-ok{color:var(--warning)}
+.weather-widget{background:linear-gradient(135deg,var(--accent2)22,var(--surface));border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.weather-left{display:flex;align-items:center;gap:12px}
+.weather-icon{font-size:36px}
+.weather-temp{font-family:var(--font-head);font-size:32px;font-weight:800}
+.weather-desc{font-size:12px;color:var(--text-muted);margin-top:2px}
+.weather-right{text-align:right;font-size:12px;color:var(--text-muted)}
+.weather-right span{display:block;margin-top:3px;color:var(--text);font-weight:500}
+.sos-area{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0}
+.sos-btn{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;font-family:var(--font-head);font-size:28px;font-weight:800;letter-spacing:1px;box-shadow:0 0 0 8px rgba(220,38,38,.15),0 0 40px rgba(220,38,38,.3);display:flex;align-items:center;justify-content:center;transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden;}
+.sos-btn:hover{transform:scale(1.05);box-shadow:0 0 0 12px rgba(220,38,38,.15),0 0 50px rgba(220,38,38,.4)}
+.sos-btn:active{transform:scale(.97)}
+.sos-btn .sos-ring{position:absolute;inset:0;border-radius:50%;border:3px solid rgba(255,255,255,.2);animation:sos-pulse 2s infinite;}
+@keyframes sos-pulse{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.4);opacity:0}}
+.sos-hint{font-size:12px;color:var(--text-muted);text-align:center}
+.simulate-btn{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px 20px;font-size:13px;color:var(--text-muted);font-weight:500;transition:all .2s;}
+.simulate-btn:hover{background:var(--surface3);color:var(--text);border-color:var(--accent2)}
+#emergency-overlay{position:fixed;inset:0;z-index:500;background:rgba(0,0,0,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;opacity:0;pointer-events:none;transition:opacity .3s ease;}
+#emergency-overlay.active{opacity:1;pointer-events:auto}
+.emergency-header{text-align:center;margin-bottom:32px}
+.emergency-icon{font-size:60px;margin-bottom:12px;animation:emergency-shake .5s infinite}
+@keyframes emergency-shake{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+.emergency-title{font-family:var(--font-head);font-size:28px;font-weight:800;color:var(--danger);letter-spacing:-0.5px}
+.emergency-sub{font-size:14px;color:var(--text-muted);margin-top:4px}
+.emergency-countdown{width:100px;height:100px;border-radius:50%;border:4px solid var(--danger);display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:42px;font-weight:800;color:var(--danger);margin-bottom:32px;position:relative;box-shadow:0 0 30px rgba(239,68,68,.3);}
+.emergency-countdown svg{position:absolute;inset:-4px;width:108px;height:108px}
+.pipeline{width:100%;max-width:360px;margin-bottom:28px}
+.pipeline-step{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:10px;background:var(--surface);border:1px solid var(--border);margin-bottom:8px;transition:border-color .3s,background .3s;}
+.pipeline-step.active{border-color:var(--accent);background:rgba(0,212,255,.05)}
+.pipeline-step.done{border-color:var(--success);background:rgba(34,197,94,.05)}
+.pipeline-step.done .step-icon{color:var(--success)}
+.pipeline-step.active .step-icon{color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.step-icon{font-size:18px;width:24px;text-align:center;flex-shrink:0;transition:color .3s}
+.step-text{flex:1}
+.step-label{font-size:13px;font-weight:600}
+.step-detail{font-size:11px;color:var(--text-muted);margin-top:1px}
+.step-time{font-size:11px;color:var(--text-muted)}
+.emergency-actions{display:flex;gap:12px;width:100%;max-width:360px}
+.cancel-btn{flex:1;padding:14px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:var(--font-head);font-size:15px;font-weight:700;transition:all .2s;}
+.cancel-btn:hover{background:var(--surface3)}
+.confirm-sos-btn{flex:1;padding:14px;border-radius:12px;background:linear-gradient(135deg,var(--danger),#991b1b);color:#fff;font-family:var(--font-head);font-size:15px;font-weight:700;box-shadow:0 0 20px rgba(239,68,68,.3);transition:all .2s;}
+.confirm-sos-btn:hover{opacity:.9}
+#page-tracking .page-scroll{padding:16px}
+.section-title{font-family:var(--font-head);font-size:16px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-title span{font-size:14px;color:var(--text-muted);font-family:var(--font-body);font-weight:400}
+.tracking-map{height:220px;border-radius:var(--radius);overflow:hidden;background:linear-gradient(135deg,#0a1628,#0f2040);border:1px solid var(--border);margin-bottom:16px;position:relative;}
+.tracking-map .map-grid{position:absolute;inset:0}
+.route-svg{position:absolute;inset:0;width:100%;height:100%}
+.route-path{stroke:var(--accent);stroke-width:2.5;fill:none;stroke-dasharray:8 4;animation:dash-move 1s linear infinite}
+@keyframes dash-move{to{stroke-dashoffset:-24}}
+.location-list{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.location-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;display:flex;align-items:center;gap:12px;transition:border-color .2s;}
+.location-card:hover{border-color:var(--accent)}
+.loc-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.loc-hospital{background:rgba(239,68,68,.15)}
+.loc-police{background:rgba(59,130,246,.15)}
+.loc-fire{background:rgba(249,115,22,.15)}
+.loc-medical{background:rgba(34,197,94,.15)}
+.loc-info{flex:1}
+.loc-name{font-size:14px;font-weight:600}
+.loc-addr{font-size:12px;color:var(--text-muted);margin-top:2px}
+.loc-meta{text-align:right;flex-shrink:0}
+.loc-dist{font-family:var(--font-head);font-size:16px;font-weight:700;color:var(--accent)}
+.loc-eta{font-size:11px;color:var(--text-muted);margin-top:2px}
+.loc-open{font-size:10px;color:var(--success);margin-top:2px;font-weight:600}
+.sync-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.sync-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.add-user-btn{background:rgba(0,212,255,.15);border:1px solid rgba(0,212,255,.3);border-radius:8px;padding:6px 12px;font-size:12px;color:var(--accent);font-weight:600;transition:all .2s;}
+.add-user-btn:hover{background:rgba(0,212,255,.25)}
+.synced-user{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.synced-user:last-child{border-bottom:none;padding-bottom:0}
+.user-avatar{width:36px;height:36px;border-radius:50%;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:var(--font-head)}
+.user-info{flex:1}
+.user-name{font-size:14px;font-weight:600}
+.user-last{font-size:11px;color:var(--text-muted);margin-top:1px}
+.toggle-track{position:relative;width:40px;height:22px;flex-shrink:0}
+.toggle-track input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;border-radius:11px;background:var(--surface3);cursor:pointer;transition:background .2s;}
+.toggle-slider::before{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 4px rgba(0,0,0,.3);}
+.toggle-track input:checked+.toggle-slider{background:var(--accent)}
+.toggle-track input:checked+.toggle-slider::before{transform:translateX(18px)}
+#page-profile .page-scroll{padding:16px}
+.profile-hero{background:linear-gradient(135deg,var(--surface),var(--surface2));border:1px solid var(--border);border-radius:var(--radius);padding:20px;display:flex;align-items:center;gap:16px;margin-bottom:16px;position:relative;overflow:hidden;}
+.profile-hero::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));opacity:.08;}
+.profile-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:28px;font-weight:800;color:#fff;flex-shrink:0;box-shadow:0 0 20px rgba(0,212,255,.3);}
+.profile-name{font-family:var(--font-head);font-size:20px;font-weight:800;margin-bottom:2px}
+.profile-email{font-size:13px;color:var(--text-muted);margin-bottom:8px}
+.profile-badges{display:flex;gap:6px;flex-wrap:wrap}
+.prof-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:12px;overflow:hidden}
+.prof-section-header{padding:14px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:background .2s;user-select:none;}
+.prof-section-header:hover{background:var(--surface2)}
+.prof-section-icon{font-size:18px;width:28px}
+.prof-section-title{flex:1;font-weight:600;font-size:15px}
+.prof-section-arrow{color:var(--text-muted);transition:transform .25s;font-size:12px}
+.prof-section.open .prof-section-arrow{transform:rotate(180deg)}
+.prof-section-body{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.prof-section.open .prof-section-body{max-height:600px}
+.prof-section-content{padding:0 16px 16px}
+.field-group{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.field-group.single{grid-template-columns:1fr}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:11px;font-weight:600;color:var(--text-muted);text-transform:uppercase;letter-spacing:.5px}
+.field input,.field select{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:9px 12px;font-size:14px;color:var(--text);transition:border-color .2s;}
+.field input:focus,.field select:focus{border-color:var(--accent)}
+.field select{appearance:none;cursor:pointer}
+.field select option{background:var(--surface2)}
+.metrics-grid{display:flex;flex-direction:column;gap:12px}
+.metric-item{display:flex;flex-direction:column;gap:6px}
+.metric-header{display:flex;justify-content:space-between;align-items:center}
+.metric-label{font-size:13px;font-weight:600}
+.metric-value{font-family:var(--font-head);font-size:20px;font-weight:800}
+.metric-bar{height:8px;border-radius:4px;background:var(--surface3);overflow:hidden}
+.metric-fill{height:100%;border-radius:4px;position:relative;overflow:hidden}
+.metric-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);animation:shimmer 2s infinite;}
+.metric-detection{background:linear-gradient(90deg,var(--warning),var(--accent))}
+.metric-sms{background:linear-gradient(90deg,var(--accent),var(--success))}
+.metric-response{background:linear-gradient(90deg,var(--success),var(--accent))}
+.device-status-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dev-stat{background:var(--surface2);border-radius:8px;padding:10px 12px}
+.dev-stat-label{font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.dev-stat-value{font-size:15px;font-weight:700;margin-top:3px}
+.contact-card{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.contact-card:last-child{border-bottom:none;padding-bottom:0}
+.contact-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;font-family:var(--font-head)}
+.contact-info{flex:1}
+.contact-name{font-size:14px;font-weight:600}
+.contact-rel{font-size:11px;color:var(--text-muted);margin-top:1px}
+.contact-phone{font-size:12px;color:var(--accent);margin-top:2px}
+.contact-action{color:var(--text-muted);font-size:18px}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;margin:4px 4px 0 0}
+.tag-med{background:rgba(0,212,255,.12);color:var(--accent);border:1px solid rgba(0,212,255,.2)}
+.tag-allergy{background:rgba(239,68,68,.12);color:var(--danger);border:1px solid rgba(239,68,68,.2)}
+.tag-cond{background:rgba(234,179,8,.12);color:var(--warning);border:1px solid rgba(234,179,8,.2)}
+.save-btn{width:100%;margin-top:12px;padding:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;color:#fff;font-family:var(--font-head);font-size:15px;font-weight:700;transition:opacity .2s,transform .2s;}
+.save-btn:hover{opacity:.9;transform:translateY(-1px)}
+#modal{position:fixed;inset:0;z-index:800;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;}
+#modal.active{opacity:1;pointer-events:auto}
+.modal-box{width:100%;max-width:480px;background:var(--surface);border-radius:24px 24px 0 0;padding:20px;transform:translateY(40px);transition:transform .25s;}
+#modal.active .modal-box{transform:translateY(0)}
+.modal-handle{width:40px;height:4px;border-radius:2px;background:var(--surface3);margin:0 auto 16px}
+.modal-title{font-family:var(--font-head);font-size:18px;font-weight:800;margin-bottom:6px}
+.modal-body{font-size:14px;color:var(--text-muted);line-height:1.6;margin-bottom:20px}
+.modal-actions{display:flex;gap:10px}
+.modal-cancel{flex:1;padding:12px;background:var(--surface2);border-radius:10px;font-weight:600;color:var(--text)}
+.modal-confirm{flex:1;padding:12px;background:var(--danger);border-radius:10px;font-weight:600;color:#fff}
+#notif-panel{position:fixed;top:0;right:0;width:min(320px,100vw);height:100dvh;background:var(--surface);border-left:1px solid var(--border);z-index:700;padding:20px;transform:translateX(100%);transition:transform .3s ease;overflow-y:auto;}
+#notif-panel.open{transform:translateX(0)}
+.notif-panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.notif-panel-title{font-family:var(--font-head);font-size:18px;font-weight:800}
+.close-notif{width:32px;height:32px;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:16px}
+.notif-item{padding:12px;background:var(--surface2);border-radius:10px;margin-bottom:8px;border-left:3px solid var(--accent)}
+.notif-item.danger{border-color:var(--danger)}
+.notif-item.success{border-color:var(--success)}
+.notif-time{font-size:11px;color:var(--text-muted);margin-top:4px}
+.notif-title{font-size:13px;font-weight:600;margin-bottom:2px}
+.notif-text{font-size:12px;color:var(--text-muted);line-height:1.5}
+.sms-sent-panel{margin-top:16px;padding:14px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);border-radius:12px;text-align:center;width:100%;max-width:360px;}
+.sms-sent-title{font-family:var(--font-head);font-size:16px;font-weight:700;color:var(--success);margin-bottom:4px}
+.sms-sent-text{font-size:12px;color:var(--text-muted);line-height:1.5}
+.sms-preview{margin-top:10px;background:var(--surface);border-radius:8px;padding:10px;font-size:11px;color:var(--text);text-align:left;line-height:1.6;border:1px solid var(--border);font-family:monospace;}
+.map-tooltip{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:10px;white-space:nowrap;pointer-events:none;display:none;margin-bottom:6px;box-shadow:0 4px 12px rgba(0,0,0,.3);}
+.map-marker:hover .map-tooltip{display:block}
+@media(min-width:480px){.login-box{max-width:400px}}
+</style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<div id="notif-panel">
+  <div class="notif-panel-header">
+    <span class="notif-panel-title">Notifications</span>
+    <button class="close-notif" onclick="closeNotif()">✕</button>
+  </div>
+  <div id="notif-list">
+    <div class="notif-item danger">
+      <div class="notif-title">⚠️ Accident Detected</div>
+      <div class="notif-text">Accelerometer spike detected. Alert sent to 2 contacts.</div>
+      <div class="notif-time">Today, 09:14 AM</div>
+    </div>
+    <div class="notif-item success">
+      <div class="notif-title">✅ SMS Delivered</div>
+      <div class="notif-text">Emergency alert successfully sent to Priya R & Dr. Mehta.</div>
+      <div class="notif-time">Today, 09:14 AM</div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-title">📡 Helmet Connected</div>
+      <div class="notif-text">SafeRide Pro v2.1 connected. GPS signal strong.</div>
+      <div class="notif-time">Today, 08:52 AM</div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-title">🔋 Battery Update</div>
+      <div class="notif-text">Solar charging active. Battery at 78%. Est. 14h remaining.</div>
+      <div class="notif-time">Today, 08:40 AM</div>
+    </div>
+    <div class="notif-item success">
+      <div class="notif-title">🛰 GPS Lock Acquired</div>
+      <div class="notif-text">NEO-6M module locked to 9 satellites. Accuracy: ±2.4m.</div>
+      <div class="notif-time">Yesterday, 07:10 PM</div>
+    </div>
+  </div>
+</div>
+
+<div id="modal" onclick="closeModal(event)">
+  <div class="modal-box" id="modal-box">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">Confirm Action</div>
+    <div class="modal-body" id="modal-body">Are you sure?</div>
+    <div class="modal-actions" id="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-confirm" id="modal-confirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div id="login-screen">
+  <div class="login-bg">
+    <div class="login-orb login-orb-1"></div>
+    <div class="login-orb login-orb-2"></div>
+  </div>
+  <div class="login-box">
+    <div class="login-logo">
+      <div class="login-logo-icon">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <ellipse cx="13" cy="10" rx="8" ry="7" stroke="white" stroke-width="1.8"/>
+          <path d="M5 10 Q5 20 13 22 Q21 20 21 10" stroke="white" stroke-width="1.8" fill="none"/>
+          <circle cx="13" cy="13" r="2" fill="white"/>
+          <path d="M13 15 L13 22" stroke="white" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div>
+        <h1>SafeRide</h1>
+        <p>Smart Helmet System</p>
+      </div>
+    </div>
+    <div class="login-title">Welcome back</div>
+    <div class="login-sub">Sign in to monitor your helmet system</div>
+    <div class="login-error" id="login-error">Invalid credentials. Use: rider@saferide.io / demo123</div>
+    <div class="input-group">
+      <label class="input-label">Email Address</label>
+      <div class="input-wrap">
+        <span class="input-icon">✉</span>
+        <input type="email" id="login-email" placeholder="rider@saferide.io" value="rider@saferide.io"/>
+      </div>
+    </div>
+    <div class="input-group">
+      <label class="input-label">Password</label>
+      <div class="input-wrap">
+        <span class="input-icon">🔒</span>
+        <input type="password" id="login-pass" placeholder="••••••••" value="demo123"/>
+      </div>
+    </div>
+    <div class="login-options">
+      <label class="checkbox-wrap">
+        <input type="checkbox" checked/>
+        <span>Remember me</span>
+      </label>
+      <a href="#" class="forgot">Forgot password?</a>
+    </div>
+    <button class="btn-login" onclick="doLogin()">
+      <div class="btn-shimmer"></div>
+      Sign In
+    </button>
+    <div class="login-footer">Don't have an account? <a href="#">Create one</a></div>
+  </div>
+</div>
+
+<div id="emergency-overlay">
+  <div class="emergency-header">
+    <div class="emergency-icon">🚨</div>
+    <div class="emergency-title">ACCIDENT DETECTED</div>
+    <div class="emergency-sub">Accelerometer spike — Threshold exceeded</div>
+  </div>
+  <div class="emergency-countdown" id="emergency-countdown">
+    <svg viewBox="0 0 108 108"><circle cx="54" cy="54" r="50" stroke="rgba(239,68,68,0.15)" stroke-width="4" fill="none"/><circle id="countdown-circle" cx="54" cy="54" r="50" stroke="#ef4444" stroke-width="4" fill="none" stroke-dasharray="314" stroke-dashoffset="0" stroke-linecap="round" transform="rotate(-90 54 54)"/></svg>
+    <span id="countdown-num">10</span>
+  </div>
+  <div class="pipeline" id="pipeline">
+    <div class="pipeline-step" id="step-0">
+      <span class="step-icon">📡</span>
+      <div class="step-text"><div class="step-label">Sensor Triggered</div><div class="step-detail">Accelerometer spike detected — 3.8G impact</div></div>
+      <span class="step-time">–</span>
+    </div>
+    <div class="pipeline-step" id="step-1">
+      <span class="step-icon">⚙</span>
+      <div class="step-text"><div class="step-label">Arduino Processing</div><div class="step-detail">Central controller analyzing data</div></div>
+      <span class="step-time">–</span>
+    </div>
+    <div class="pipeline-step" id="step-2">
+      <span class="step-icon">🛰</span>
+      <div class="step-text"><div class="step-label">GPS Coordinates Acquired</div><div class="step-detail">NEO-6M lock • 13.08°N, 80.27°E</div></div>
+      <span class="step-time">–</span>
+    </div>
+    <div class="pipeline-step" id="step-3">
+      <span class="step-icon">📶</span>
+      <div class="step-text"><div class="step-label">GSM Sending Alert</div><div class="step-detail">SIM800L transmitting via GSM network</div></div>
+      <span class="step-time">–</span>
+    </div>
+    <div class="pipeline-step" id="step-4">
+      <span class="step-icon">✅</span>
+      <div class="step-text"><div class="step-label">SMS Delivered</div><div class="step-detail">2 contacts notified</div></div>
+      <span class="step-time">–</span>
+    </div>
+  </div>
+  <div class="sms-sent-panel hidden" id="sms-panel">
+    <div class="sms-sent-title">✅ Alert Sent Successfully</div>
+    <div class="sms-sent-text">Emergency SMS dispatched to Priya R & Dr. Mehta</div>
+    <div class="sms-preview">ALERT: Possible accident detected for Afsa Parveen<br>Location: maps.google.com/?q=13.08,80.27<br>Time: 2025-02-19 09:14:22<br>Please send immediate help.</div>
+  </div>
+  <div class="emergency-actions" id="em-actions">
+    <button class="cancel-btn" onclick="cancelEmergency()">Cancel — I'm Safe</button>
+    <button class="confirm-sos-btn" onclick="skipCountdown()">Send Now</button>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <div class="app-header">
+    <div class="header-left">
+      <div class="header-logo">
+        <svg width="18" height="18" viewBox="0 0 26 26" fill="none">
+          <ellipse cx="13" cy="10" rx="8" ry="7" stroke="white" stroke-width="2"/>
+          <path d="M5 10 Q5 20 13 22 Q21 20 21 10" stroke="white" stroke-width="2" fill="none"/>
+          <circle cx="13" cy="13" r="2" fill="white"/>
+        </svg>
+      </div>
+      <span class="header-title">SafeRide</span>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" onclick="toggleDark()" id="dark-btn" title="Toggle theme">🌙</button>
+      <button class="icon-btn" onclick="openNotif()">
+        🔔
+        <span class="notif-dot"></span>
+      </button>
+    </div>
+  </div>
+
+  <div style="flex:1;display:flex;flex-direction:column;overflow:hidden;position:relative">
+
+    <div class="page active" id="page-home">
+      <div class="page-scroll">
+        <div class="map-area">
+          <div class="map-grid"></div>
+          <svg class="route-svg" viewBox="0 0 360 240" style="position:absolute;inset:0">
+            <line x1="0" y1="120" x2="360" y2="120" stroke="rgba(255,255,255,0.06)" stroke-width="20"/>
+            <line x1="180" y1="0" x2="180" y2="240" stroke="rgba(255,255,255,0.06)" stroke-width="14"/>
+            <line x1="60" y1="0" x2="60" y2="240" stroke="rgba(255,255,255,0.04)" stroke-width="8"/>
+            <line x1="300" y1="0" x2="300" y2="240" stroke="rgba(255,255,255,0.04)" stroke-width="8"/>
+            <line x1="0" y1="60" x2="360" y2="60" stroke="rgba(255,255,255,0.03)" stroke-width="8"/>
+            <line x1="0" y1="180" x2="360" y2="180" stroke="rgba(255,255,255,0.03)" stroke-width="8"/>
+          </svg>
+          <div class="map-marker marker-hospital" style="top:35%;left:30%">
+            <div class="map-marker-dot" style="width:14px;height:14px;font-size:9px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#ef4444;box-shadow:0 0 8px #ef444480">🏥</div>
+            <div class="map-tooltip">Apollo Hospital • 1.2km</div>
+          </div>
+          <div class="map-marker marker-police" style="top:60%;left:70%">
+            <div class="map-marker-dot" style="width:14px;height:14px;font-size:9px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#3b82f6;box-shadow:0 0 8px #3b82f680">🚔</div>
+            <div class="map-tooltip">Police Station • 0.8km</div>
+          </div>
+          <div class="map-pulse" style="left:50%;top:50%"></div>
+          <div class="map-label">
+            <span class="map-coords" id="map-coords">13.0827° N, 80.2707° E</span>
+            <span class="map-status"><span class="dot-live"></span>GPS Active</span>
+          </div>
+        </div>
+
+        <div class="status-panel">
+          <div class="status-card">
+            <div class="status-card-label">Helmet</div>
+            <div class="status-card-value signal-good" style="font-size:14px;margin-top:2px">🪖 Connected</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px">SafeRide Pro v2.1</div>
+          </div>
+          <div class="status-card">
+            <div class="status-card-label">GPS Signal</div>
+            <div class="status-card-value signal-good" id="gps-strength">Strong</div>
+            <div class="status-bar"><div class="status-bar-fill" id="gps-bar" style="width:88%;background:var(--success)"></div></div>
+          </div>
+          <div class="status-card">
+            <div class="status-card-label">GSM Signal</div>
+            <div class="status-card-value signal-ok" id="gsm-strength">Good</div>
+            <div class="status-bar"><div class="status-bar-fill" id="gsm-bar" style="width:72%;background:var(--warning)"></div></div>
+          </div>
+          <div class="status-card">
+            <div class="status-card-label">Battery (Solar)</div>
+            <div class="status-card-value signal-good" id="battery-val">78%</div>
+            <div class="status-bar"><div class="status-bar-fill" id="battery-bar" style="width:78%;background:linear-gradient(90deg,var(--accent),var(--success))"></div></div>
+          </div>
+        </div>
+
+        <div class="weather-widget">
+          <div class="weather-left">
+            <div class="weather-icon">⛅</div>
+            <div>
+              <div class="weather-temp">29°C</div>
+              <div class="weather-desc">Partly Cloudy — Chennai, TN</div>
+            </div>
+          </div>
+          <div class="weather-right">
+            <div>Humidity <span>74%</span></div>
+            <div>Wind <span>14 km/h</span></div>
+            <div>Feels <span>32°C</span></div>
+          </div>
+        </div>
+
+        <div class="sos-area">
+          <button class="sos-btn" onclick="triggerSOS(true)">
+            <div class="sos-ring"></div>
+            SOS
+          </button>
+          <div class="sos-hint">Hold for manual emergency trigger</div>
+          <button class="simulate-btn" onclick="triggerSOS(false)">⚡ Simulate Accident Detection</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-tracking">
+      <div class="page-scroll">
+        <div class="section-title" style="margin-top:4px">Live Tracking <span>Real-time route simulation</span></div>
+        <div class="tracking-map">
+          <div class="map-grid"></div>
+          <svg class="route-svg" viewBox="0 0 360 220">
+            <line x1="0" y1="110" x2="360" y2="110" stroke="rgba(255,255,255,0.06)" stroke-width="18"/>
+            <line x1="180" y1="0" x2="180" y2="220" stroke="rgba(255,255,255,0.06)" stroke-width="12"/>
+            <line x1="80" y1="0" x2="80" y2="220" stroke="rgba(255,255,255,0.04)" stroke-width="7"/>
+            <line x1="280" y1="0" x2="280" y2="220" stroke="rgba(255,255,255,0.04)" stroke-width="7"/>
+            <path class="route-path" d="M50,110 Q130,60 180,80 Q230,100 280,60"/>
+            <circle cx="50" cy="110" r="6" fill="var(--accent)"/>
+            <circle cx="280" cy="60" r="6" fill="var(--danger)"/>
+            <circle id="rider-dot" cx="50" cy="110" r="8" fill="var(--accent)" opacity="0.9"/>
+            <circle id="rider-halo" cx="50" cy="110" r="8" fill="none" stroke="var(--accent)" stroke-width="2" opacity="0.4">
+              <animate attributeName="r" values="8;22" dur="1.5s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0.6;0" dur="1.5s" repeatCount="indefinite"/>
+            </circle>
+          </svg>
+          <div style="position:absolute;top:18%;left:22%;font-size:16px">🏥</div>
+          <div style="position:absolute;top:45%;left:60%;font-size:16px">🚔</div>
+          <div style="position:absolute;top:70%;left:40%;font-size:16px">🏪</div>
+          <div style="position:absolute;top:30%;left:75%;font-size:14px">🔴</div>
+          <div style="position:absolute;top:60%;left:18%;font-size:14px">➕</div>
+          <div style="position:absolute;bottom:8px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:11px;color:var(--accent);font-family:monospace">Route Active</span>
+            <span class="badge badge-accent">ETA: 6 min</span>
+          </div>
+        </div>
+
+        <div class="card flex justify-between items-center" style="margin-bottom:16px">
+          <div>
+            <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px">Distance to Nearest Hospital</div>
+            <div style="font-family:var(--font-head);font-size:28px;font-weight:800;color:var(--accent);margin-top:4px">1.2 km</div>
+            <div style="font-size:12px;color:var(--text-muted)">Apollo Hospital — Greams Rd</div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;color:var(--text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px">Response Time</div>
+            <div style="font-family:var(--font-head);font-size:28px;font-weight:800;color:var(--success);margin-top:4px">~18s</div>
+            <div style="font-size:12px;color:var(--text-muted)">Avg alert delivery</div>
+          </div>
+        </div>
+
+        <div class="section-title">Nearby Emergency Services</div>
+        <div class="location-list">
+          <div class="location-card">
+            <div class="loc-icon loc-hospital">🏥</div>
+            <div class="loc-info"><div class="loc-name">Apollo Hospital</div><div class="loc-addr">21 Greams Rd, Thousand Lights</div><div class="loc-open">● Open 24/7</div></div>
+            <div class="loc-meta"><div class="loc-dist">1.2 km</div><div class="loc-eta">Est. 4 min</div></div>
+          </div>
+          <div class="location-card">
+            <div class="loc-icon loc-police">🚔</div>
+            <div class="loc-info"><div class="loc-name">Anna Nagar Police Stn.</div><div class="loc-addr">2nd Ave, Anna Nagar</div><div class="loc-open">● Open 24/7</div></div>
+            <div class="loc-meta"><div class="loc-dist">0.8 km</div><div class="loc-eta">Est. 3 min</div></div>
+          </div>
+          <div class="location-card">
+            <div class="loc-icon loc-fire">🚒</div>
+            <div class="loc-info"><div class="loc-name">Chennai Fire Station</div><div class="loc-addr">Egmore, Chennai</div><div class="loc-open">● Open 24/7</div></div>
+            <div class="loc-meta"><div class="loc-dist">1.9 km</div><div class="loc-eta">Est. 7 min</div></div>
+          </div>
+          <div class="location-card">
+            <div class="loc-icon loc-medical" style="background:rgba(239,68,68,.12)">🔴</div>
+            <div class="loc-info"><div class="loc-name">Red Cross Society</div><div class="loc-addr">Tamil Nadu Chapter</div><div class="loc-open">● Open 24/7</div></div>
+            <div class="loc-meta"><div class="loc-dist">2.4 km</div><div class="loc-eta">Est. 9 min</div></div>
+          </div>
+          <div class="location-card">
+            <div class="loc-icon loc-medical">🏪</div>
+            <div class="loc-info"><div class="loc-name">MedPlus Pharmacy</div><div class="loc-addr">Anna Salai, Chennai</div><div class="loc-open">● Open until 11 PM</div></div>
+            <div class="loc-meta"><div class="loc-dist">0.5 km</div><div class="loc-eta">Est. 2 min</div></div>
+          </div>
+        </div>
+
+        <div class="sync-panel">
+          <div class="sync-header">
+            <div class="section-title" style="margin-bottom:0">Sync Others</div>
+            <button class="add-user-btn" onclick="openAddUser()">+ Add User</button>
+          </div>
+          <div id="synced-users-list">
+            <div class="synced-user">
+              <div class="user-avatar" style="background:rgba(124,58,237,.2);color:#a78bfa">PR</div>
+              <div class="user-info"><div class="user-name">Priya R (Mom)</div><div class="user-last">Last seen: 2 min ago • Chennai</div></div>
+              <label class="toggle-track"><input type="checkbox" checked onchange="trackToggle(this,'Priya R')"/><span class="toggle-slider"></span></label>
+            </div>
+            <div class="synced-user">
+              <div class="user-avatar" style="background:rgba(0,212,255,.15);color:var(--accent)">DM</div>
+              <div class="user-info"><div class="user-name">Dr. Mehta (Doctor)</div><div class="user-last">Last seen: 18 min ago • Egmore</div></div>
+              <label class="toggle-track"><input type="checkbox" checked onchange="trackToggle(this,'Dr. Mehta')"/><span class="toggle-slider"></span></label>
+            </div>
+            <div class="synced-user">
+              <div class="user-avatar" style="background:rgba(234,179,8,.15);color:var(--warning)">RK</div>
+              <div class="user-info"><div class="user-name">Ravi K (Friend)</div><div class="user-last">Last seen: 1h ago • T. Nagar</div></div>
+              <label class="toggle-track"><input type="checkbox" onchange="trackToggle(this,'Ravi K')"/><span class="toggle-slider"></span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="page" id="page-profile">
+      <div class="page-scroll">
+        <div class="profile-hero" style="margin-top:4px">
+          <div class="profile-avatar">AP</div>
+          <div>
+            <div class="profile-name">Afsa Parveen</div>
+            <div class="profile-email">rider@saferide.io</div>
+            <div class="profile-badges">
+              <span class="badge badge-success">✓ Verified</span>
+              <span class="badge badge-accent">Premium</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="prof-section" id="sect-account">
+          <div class="prof-section-header" onclick="toggleSection('sect-account')">
+            <span class="prof-section-icon">👤</span><span class="prof-section-title">Manage Account</span><span class="prof-section-arrow">▾</span>
+          </div>
+          <div class="prof-section-body"><div class="prof-section-content">
+            <div style="display:flex;flex-direction:column;gap:8px">
+              <div class="card" style="padding:12px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px">Account Status</span><span class="badge badge-success">Active</span></div>
+              <div class="card" style="padding:12px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px">Member Since</span><span style="font-size:13px;color:var(--text-muted)">Jan 2024</span></div>
+              <div class="card" style="padding:12px;display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px">Helmet Devices</span><span class="badge badge-accent">1 Active</span></div>
+              <button class="save-btn" style="background:var(--surface3);color:var(--danger)" onclick="showModal('Sign Out','Are you sure you want to sign out of SafeRide?',()=>signOut())">Sign Out</button>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="prof-section" id="sect-edit">
+          <div class="prof-section-header" onclick="toggleSection('sect-edit')">
+            <span class="prof-section-icon">✏️</span><span class="prof-section-title">Edit Profile</span><span class="prof-section-arrow">▾</span>
+          </div>
+          <div class="prof-section-body"><div class="prof-section-content">
+            <div class="field-group">
+              <div class="field"><label>First Name</label><input value="Afsa"/></div>
+              <div class="field"><label>Last Name</label><input value="Parveen"/></div>
+            </div>
+            <div class="field-group">
+              <div class="field"><label>Age</label><input type="number" value="20"/></div>
+              <div class="field"><label>Gender</label><select><option selected>Male</option><option>Female</option><option>Other</option></select></div>
+            </div>
+            <div class="field-group">
+              <div class="field"><label>Blood Group</label><select><option>A+</option><option selected>B+</option><option>O+</option><option>AB+</option></select></div>
+              <div class="field"><label>Weight (kg)</label><input type="number" value="68"/></div>
+            </div>
+            <div class="field-group single"><div class="field"><label>Phone</label><input value="+91 98765 43210"/></div></div>
+            <div class="field-group single"><div class="field"><label>Address</label><input value="Anna Nagar, Chennai, TN 600040"/></div></div>
+            <button class="save-btn" onclick="saveProfile()">Save Changes</button>
+          </div></div>
+        </div>
+
+        <div class="prof-section" id="sect-contacts">
+          <div class="prof-section-header" onclick="toggleSection('sect-contacts')">
+            <span class="prof-section-icon">📞</span><span class="prof-section-title">Emergency Contacts</span><span class="prof-section-arrow">▾</span>
+          </div>
+          <div class="prof-section-body"><div class="prof-section-content">
+            <div class="contact-card">
+              <div class="contact-avatar" style="background:rgba(124,58,237,.2);color:#a78bfa">PR</div>
+              <div class="contact-info"><div class="contact-name">Priya R</div><div class="contact-rel">Mother</div><div class="contact-phone">+91 94432 11223</div></div>
+              <span class="contact-action">✎</span>
+            </div>
+            <div class="contact-card">
+              <div class="contact-avatar" style="background:rgba(0,212,255,.15);color:var(--accent)">DM</div>
+              <div class="contact-info"><div class="contact-name">Dr. Mehta</div><div class="contact-rel">Family Doctor</div><div class="contact-phone">+91 98441 55678</div></div>
+              <span class="contact-action">✎</span>
+            </div>
+            <div class="contact-card">
+              <div class="contact-avatar" style="background:rgba(234,179,8,.15);color:var(--warning)">SK</div>
+              <div class="contact-info"><div class="contact-name">Suresh K</div><div class="contact-rel">Father</div><div class="contact-phone">+91 99887 77665</div></div>
+              <span class="contact-action">✎</span>
+            </div>
+            <button class="save-btn" style="margin-top:12px;padding:10px;font-size:13px;background:var(--surface2);color:var(--accent);border:1px solid rgba(0,212,255,.3)">+ Add Contact</button>
+          </div></div>
+        </div>
+
+        <div class="prof-section" id="sect-medical">
+          <div class="prof-section-header" onclick="toggleSection('sect-medical')">
+            <span class="prof-section-icon">🏥</span><span class="prof-section-title">Medical History</span><span class="prof-section-arrow">▾</span>
+          </div>
+          <div class="prof-section-body"><div class="prof-section-content">
+            <div style="margin-bottom:10px">
+              <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Conditions</div>
+              <span class="tag tag-cond">Mild Asthma</span><span class="tag tag-cond">Myopia</span><span class="tag tag-cond">Lactose Intolerance</span>
+            </div>
+            <div>
+              <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Past Surgeries</div>
+              <div class="card" style="padding:10px;font-size:13px;color:var(--text-muted)">Appendectomy — 2019 • No complications</div>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="prof-section" id="sect-meds">
+          <div class="prof-section-header" onclick="toggleSection('sect-meds')">
+            <span class="prof-section-icon">💊</span><span class="prof-section-title">Current Medication</span><span class="prof-section-arrow">▾</span>
+          </div>
+          <div class="prof-section-body"><div class="prof-section-content">
+            <span class="tag tag-med">Salbutamol Inhaler</span>
+            <span class="tag tag-med">Vitamin D3 — 60k IU/week</span>
+            <span class="tag tag-med">Cetirizine — 10mg PRN</span>
+          </div></div>
+        </div>
+
+        <div class="prof-section" id="sect-allergy">
+          <div class="prof-section-header" onclick="toggleSection('sect-allergy')">
+            <span class="prof-section-icon">⚠️</span><span class="prof-section-title">Allergies</span><span class="prof-section-arrow">▾</span>
+          </div>
+          <div class="prof-section-body"><div class="prof-section-content">
+            <span class="tag tag-allergy">Penicillin</span>
+            <span class="tag tag-allergy">Shellfish</span>
+            <span class="tag tag-allergy">Dust Mites</span>
+            <span class="tag tag-allergy">Latex</span>
+          </div></div>
+        </div>
+
+        <div class="prof-section" id="sect-privacy">
+          <div class="prof-section-header" onclick="toggleSection('sect-privacy')">
+            <span class="prof-section-icon">🔒</span><span class="prof-section-title">Privacy & Data Control</span><span class="prof-section-arrow">▾</span>
+          </div>
+          <div class="prof-section-body"><div class="prof-section-content">
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+                <div><div style="font-size:14px;font-weight:600">Share Location with Contacts</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px">Enable real-time tracking for synced users</div></div>
+                <label class="toggle-track"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+                <div><div style="font-size:14px;font-weight:600">SMS Alert Consent</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px">Auto-send SMS on accident detection</div></div>
+                <label class="toggle-track"><input type="checkbox" checked/><span class="toggle-slider"></span></label>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0">
+                <div><div style="font-size:14px;font-weight:600">Anonymous Analytics</div><div style="font-size:12px;color:var(--text-muted);margin-top:2px">Help improve AI crash detection</div></div>
+                <label class="toggle-track"><input type="checkbox"/><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="prof-section" id="sect-device">
+          <div class="prof-section-header" onclick="toggleSection('sect-device')">
+            <span class="prof-section-icon">🪖</span><span class="prof-section-title">Helmet Device Status</span><span class="prof-section-arrow">▾</span>
+          </div>
+          <div class="prof-section-body"><div class="prof-section-content">
+            <div class="device-status-grid">
+              <div class="dev-stat"><div class="dev-stat-label">Device</div><div class="dev-stat-value text-success">🟢 Online</div></div>
+              <div class="dev-stat"><div class="dev-stat-label">Firmware</div><div class="dev-stat-value">v2.1.4</div></div>
+              <div class="dev-stat"><div class="dev-stat-label">Accelerometer</div><div class="dev-stat-value text-success">✓ Normal</div></div>
+              <div class="dev-stat"><div class="dev-stat-label">Gyroscope</div><div class="dev-stat-value text-success">✓ Normal</div></div>
+              <div class="dev-stat"><div class="dev-stat-label">GPS (NEO-6M)</div><div class="dev-stat-value text-success">✓ Locked</div></div>
+              <div class="dev-stat"><div class="dev-stat-label">GSM (SIM800L)</div><div class="dev-stat-value text-warning">⚡ 72%</div></div>
+              <div class="dev-stat"><div class="dev-stat-label">Solar Battery</div><div class="dev-stat-value text-success">78%</div></div>
+              <div class="dev-stat"><div class="dev-stat-label">Arduino UNO</div><div class="dev-stat-value text-success">✓ Active</div></div>
+            </div>
+          </div></div>
+        </div>
+
+        <div class="prof-section open" id="sect-metrics">
+          <div class="prof-section-header" onclick="toggleSection('sect-metrics')">
+            <span class="prof-section-icon">📊</span><span class="prof-section-title">Performance Metrics</span><span class="prof-section-arrow" style="transform:rotate(180deg)">▾</span>
+          </div>
+          <div class="prof-section-body" style="max-height:600px"><div class="prof-section-content">
+            <div class="metrics-grid">
+              <div class="metric-item">
+                <div class="metric-header"><span class="metric-label">Accident Detection Accuracy</span><span class="metric-value text-warning">68%</span></div>
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">Expected >50% — Observed: 68%</div>
+                <div class="metric-bar"><div class="metric-fill metric-detection" style="width:68%"></div></div>
+              </div>
+              <div class="metric-item">
+                <div class="metric-header"><span class="metric-label">SMS Delivery Rate</span><span class="metric-value text-success">92%</span></div>
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">Expected >75% — Observed: 92%</div>
+                <div class="metric-bar"><div class="metric-fill metric-sms" style="width:92%"></div></div>
+              </div>
+              <div class="metric-item">
+                <div class="metric-header"><span class="metric-label">Avg Response Time</span><span class="metric-value text-accent">~18s</span></div>
+                <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px">Target <30s — Observed: ~18s</div>
+                <div class="metric-bar"><div class="metric-fill metric-response" style="width:60%"></div></div>
+              </div>
+              <div class="metric-item" style="padding:12px;background:var(--surface2);border-radius:10px;margin-top:4px">
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Test Summary</div>
+                <div style="font-size:13px;line-height:1.7;color:var(--text)">Simulated fall tests • Controlled conditions<br>Tested at multiple tilt angles & motion intensities<br>GSM antenna optimized for signal stability</div>
+              </div>
+            </div>
+          </div></div>
+        </div>
+
+        <div style="height:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <nav id="bottom-nav">
+    <div class="nav-item active" id="nav-tracking" onclick="navTo('tracking')">
+      <span class="nav-icon">🗺</span>
+      <span class="nav-label">Tracking</span>
+    </div>
+    <button class="nav-center-btn" onclick="navTo('home')">
+      <svg width="28" height="28" viewBox="0 0 26 26" fill="none">
+        <ellipse cx="13" cy="10" rx="8" ry="7" stroke="white" stroke-width="2"/>
+        <path d="M5 10 Q5 20 13 22 Q21 20 21 10" stroke="white" stroke-width="2" fill="none"/>
+        <circle cx="13" cy="13" r="2" fill="white"/>
+        <path d="M13 15 L13 22" stroke="white" stroke-width="1.5"/>
+      </svg>
+    </button>
+    <div class="nav-item" id="nav-profile" onclick="navTo('profile')">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">Profile</span>
+    </div>
+  </nav>
+</div>
+
+<script>
+const state={loggedIn:false,darkMode:true,currentPage:'home',emergencyActive:false,countdownTimer:null,countdownVal:10,coords:{lat:13.0827,lng:80.2707},battery:78,gpsStrength:88,gsmStrength:72};
+
+function doLogin(){
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-pass').value.trim();
+  const err=document.getElementById('login-error');
+  if(!email||!pass){err.classList.add('show');err.textContent='Please enter both email and password.';return;}
+  if(email!=='rider@saferide.io'&&pass!=='demo123'){err.classList.add('show');err.textContent='Invalid credentials. Use: rider@saferide.io / demo123';return;}
+  err.classList.remove('show');
+  const screen=document.getElementById('login-screen');
+  screen.classList.add('exit');
+  setTimeout(()=>{screen.classList.add('hidden');document.getElementById('app').classList.remove('hidden');state.loggedIn=true;navTo('home');startSimulations();toast('Welcome back, Arjun! 🪖 Helmet connected.','success');},500);
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&!state.loggedIn)doLogin();});
+
+function navTo(page){
+  state.currentPage=page;
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const navEl=document.getElementById('nav-'+page);
+  if(navEl)navEl.classList.add('active');
+}
+
+function toggleDark(){
+  state.darkMode=!state.darkMode;
+  document.body.classList.toggle('light-mode',!state.darkMode);
+  document.getElementById('dark-btn').textContent=state.darkMode?'🌙':'☀️';
+  toast(state.darkMode?'Dark mode enabled':'Light mode enabled','info');
+}
+
+function toast(msg,type='info',duration=3000){
+  const icons={success:'✅',error:'❌',info:'ℹ️'};
+  const container=document.getElementById('toast-container');
+  const el=document.createElement('div');
+  el.className=`toast ${type}`;
+  el.innerHTML=`<span class="toast-icon">${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  container.appendChild(el);
+  setTimeout(()=>{el.classList.add('toast-fade');setTimeout(()=>el.remove(),300);},duration);
+}
+
+function openNotif(){document.getElementById('notif-panel').classList.add('open');}
+function closeNotif(){document.getElementById('notif-panel').classList.remove('open');}
+
+function showModal(title,body,onConfirm){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').textContent=body;
+  const btn=document.getElementById('modal-confirm');
+  btn.onclick=()=>{closeModal();if(onConfirm)onConfirm();};
+  document.getElementById('modal').classList.add('active');
+}
+function closeModal(e){
+  if(e&&e.target!==document.getElementById('modal'))return;
+  document.getElementById('modal').classList.remove('active');
+}
+
+function signOut(){
+  document.getElementById('app').classList.add('hidden');
+  const screen=document.getElementById('login-screen');
+  screen.classList.remove('hidden','exit');
+  state.loggedIn=false;
+  toast('Signed out successfully','info');
+}
+
+function toggleSection(id){
+  const sect=document.getElementById(id);
+  const isOpen=sect.classList.contains('open');
+  sect.classList.toggle('open',!isOpen);
+  const arrow=sect.querySelector('.prof-section-arrow');
+  if(arrow)arrow.style.transform=(!isOpen)?'rotate(180deg)':'';
+}
+
+function saveProfile(){toast('Profile updated successfully ✓','success');}
+function trackToggle(cb,name){toast(cb.checked?`Tracking enabled for ${name}`:`Tracking paused for ${name}`,cb.checked?'success':'info');}
+
+function openAddUser(){
+  document.getElementById('modal-title').textContent='Add Sync User';
+  document.getElementById('modal-body').innerHTML='';
+  document.getElementById('modal-actions').innerHTML='<button class="modal-cancel" onclick="closeModal()">Cancel</button>';
+  const form=document.createElement('div');
+  form.innerHTML=`<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:16px"><input id="nu-name" type="text" placeholder="Full Name" style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:14px;color:var(--text);font-family:var(--font-body)"/><input id="nu-phone" type="text" placeholder="Phone Number" style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:14px;color:var(--text);font-family:var(--font-body)"/><input id="nu-rel" type="text" placeholder="Relationship" style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px;font-size:14px;color:var(--text);font-family:var(--font-body)"/><button onclick="addUserSubmit()" style="padding:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:10px;color:#fff;font-family:var(--font-head);font-size:15px;font-weight:700;cursor:pointer;border:none">Add & Enable Tracking</button></div>`;
+  document.getElementById('modal-body').appendChild(form);
+  document.getElementById('modal').classList.add('active');
+}
+function addUserSubmit(){
+  const name=document.getElementById('nu-name')?.value.trim();
+  const phone=document.getElementById('nu-phone')?.value.trim();
+  const rel=document.getElementById('nu-rel')?.value.trim();
+  if(!name){toast('Please enter a name','error');return;}
+  const initials=name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  const colors=['rgba(124,58,237,.2)','rgba(0,212,255,.15)','rgba(234,179,8,.15)','rgba(34,197,94,.15)'];
+  const textColors=['#a78bfa','var(--accent)','var(--warning)','var(--success)'];
+  const idx=Math.floor(Math.random()*4);
+  const div=document.createElement('div');
+  div.className='synced-user';
+  div.innerHTML=`<div class="user-avatar" style="background:${colors[idx]};color:${textColors[idx]}">${initials}</div><div class="user-info"><div class="user-name">${name}${rel?' ('+rel+')':''}</div><div class="user-last">${phone||'No phone'} • Just added</div></div><label class="toggle-track"><input type="checkbox" checked onchange="trackToggle(this,'${name}')"/><span class="toggle-slider"></span></label>`;
+  document.getElementById('synced-users-list').appendChild(div);
+  closeModal();
+  toast(`${name} added to sync list ✓`,'success');
+}
+
+function triggerSOS(manual){
+  if(state.emergencyActive)return;
+  state.emergencyActive=true;
+  const overlay=document.getElementById('emergency-overlay');
+  overlay.classList.add('active');
+  for(let i=0;i<5;i++){const s=document.getElementById('step-'+i);s.classList.remove('active','done');s.querySelector('.step-time').textContent='–';}
+  document.getElementById('sms-panel').classList.add('hidden');
+  document.getElementById('em-actions').classList.remove('hidden');
+  activateStep(0,'0.0s',manual?'Manual SOS pressed':'Accelerometer spike — 3.8G impact');
+  startCountdown();
+}
+
+function startCountdown(){
+  state.countdownVal=10;
+  updateCountdownUI(10);
+  if(state.countdownTimer)clearInterval(state.countdownTimer);
+  state.countdownTimer=setInterval(()=>{
+    state.countdownVal--;
+    updateCountdownUI(state.countdownVal);
+    if(state.countdownVal===8)activateStep(1,'1.2s');
+    if(state.countdownVal===6)activateStep(2,'2.8s');
+    if(state.countdownVal===4)activateStep(3,'4.1s');
+    if(state.countdownVal<=0){clearInterval(state.countdownTimer);completePipeline();}
+  },1000);
+}
+
+function updateCountdownUI(val){
+  document.getElementById('countdown-num').textContent=Math.max(0,val);
+  const circle=document.getElementById('countdown-circle');
+  const circumference=314;
+  circle.style.strokeDashoffset=circumference*(1-val/10);
+  circle.style.stroke=val<=3?'#ef4444':val<=6?'#eab308':'#ef4444';
+}
+
+function activateStep(idx,timeStr,customDetail){
+  if(idx>0){const prev=document.getElementById('step-'+(idx-1));prev.classList.remove('active');prev.classList.add('done');prev.querySelector('.step-icon').textContent='✅';}
+  const step=document.getElementById('step-'+idx);
+  step.classList.add('active');
+  step.querySelector('.step-time').textContent=timeStr||'–';
+  if(customDetail)step.querySelector('.step-detail').textContent=customDetail;
+}
+
+function completePipeline(){
+  activateStep(4,'5.8s');
+  setTimeout(()=>{
+    const s4=document.getElementById('step-4');
+    s4.classList.remove('active');s4.classList.add('done');
+    s4.querySelector('.step-icon').textContent='✅';
+    s4.querySelector('.step-time').textContent='~18s';
+    document.getElementById('sms-panel').classList.remove('hidden');
+    document.getElementById('em-actions').classList.add('hidden');
+    addNotification('⚠️ Accident Detected','Accelerometer spike detected. Alert sent.','danger');
+    setTimeout(()=>{addNotification('✅ SMS Delivered','Emergency alert sent to Priya R & Dr. Mehta.','success');toast('📨 SMS alert sent to 2 emergency contacts','success',5000);},1500);
+  },1000);
+}
+
+function skipCountdown(){clearInterval(state.countdownTimer);state.countdownVal=0;updateCountdownUI(0);completePipeline();}
+function cancelEmergency(){clearInterval(state.countdownTimer);state.emergencyActive=false;document.getElementById('emergency-overlay').classList.remove('active');toast('Emergency cancelled. Stay safe! 🟢','success');}
+
+function addNotification(title,text,type){
+  const list=document.getElementById('notif-list');
+  const div=document.createElement('div');
+  div.className=`notif-item ${type||''}`;
+  div.innerHTML=`<div class="notif-title">${title}</div><div class="notif-text">${text}</div><div class="notif-time">Just now</div>`;
+  list.insertBefore(div,list.firstChild);
+}
+
+function startSimulations(){
+  setInterval(()=>{
+    state.coords.lat+=(Math.random()-.5)*0.0005;state.coords.lng+=(Math.random()-.5)*0.0005;
+    const el=document.getElementById('map-coords');
+    if(el)el.textContent=`${state.coords.lat.toFixed(4)}° N, ${state.coords.lng.toFixed(4)}° E`;
+  },3000);
+  setInterval(()=>{
+    state.battery=Math.max(60,Math.min(100,state.battery+(Math.random()>.6?.2:-.1)));
+    const bv=document.getElementById('battery-val');const bb=document.getElementById('battery-bar');
+    if(bv)bv.textContent=Math.round(state.battery)+'%';if(bb)bb.style.width=Math.round(state.battery)+'%';
+  },5000);
+  setInterval(()=>{
+    state.gsmStrength=Math.max(55,Math.min(95,state.gsmStrength+(Math.random()-.5)*8));
+    const gb=document.getElementById('gsm-bar');const gs=document.getElementById('gsm-strength');
+    if(gb)gb.style.width=Math.round(state.gsmStrength)+'%';
+    if(gs){if(state.gsmStrength>80){gs.textContent='Strong';gs.className='status-card-value signal-good';}else if(state.gsmStrength>65){gs.textContent='Good';gs.className='status-card-value signal-ok';}else{gs.textContent='Weak';gs.className='status-card-value text-danger';}}
+  },4000);
+  let riderT=0;
+  setInterval(()=>{
+    riderT=(riderT+0.005)%1;
+    const path=[[50,110],[130,60],[180,80],[230,100],[280,60]];
+    const idx=Math.min(Math.floor(riderT*(path.length-1)),path.length-2);
+    const t=(riderT*(path.length-1))-idx;
+    const x=path[idx][0]+(path[idx+1][0]-path[idx][0])*t;
+    const y=path[idx][1]+(path[idx+1][1]-path[idx][1])*t;
+    const rd=document.getElementById('rider-dot');const rh=document.getElementById('rider-halo');
+    if(rd){rd.setAttribute('cx',x);rd.setAttribute('cy',y);}
+    if(rh){rh.setAttribute('cx',x);rh.setAttribute('cy',y);}
+  },50);
+}
+
+document.getElementById('nav-tracking').classList.add('active');
+</script>
+</body>
+</html>
